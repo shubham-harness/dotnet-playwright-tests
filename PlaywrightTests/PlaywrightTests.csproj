@@ -1,23 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <!-- Relaxed for the net8 test image: TFM drift can surface new BCL nullable
-         warnings that would otherwise fail the build. Discovery only needs a
-         successful build + listable tests. -->
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!--
+      No global.json on purpose: build with whatever .NET SDK the Relicx
+      executor image ships (currently .NET 8 LTS). Targeting net8.0 keeps this
+      demo buildable on the current image. Package versions mirror the validated
+      relicx-dotnet-net8-sample so the demo restores/builds identically.
+    -->
   </PropertyGroup>
+
   <ItemGroup>
-    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="Microsoft.Playwright.NUnit" Version="1.61.0" />
+    <PackageReference Include="NUnit" Version="4.2.2" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
   </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="GitHubActionsTestLogger" Version="3.0.4" />
-    <PackageReference Include="MartinCostello.BrowserStack.Automate" Version="4.2.1" />
-    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="8.0.11" />
-    <PackageReference Include="Microsoft.Playwright" Version="1.61.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
-    <PackageReference Include="xunit.v3.mtp-off" Version="3.2.2" />
-  </ItemGroup>
+
 </Project>
