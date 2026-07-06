@@ -24,6 +24,10 @@ public class BrowserFixture(
     {
         string activeTestName = Options.TestName ?? testName;
 
+        // Relicx: key artifacts by the full test display name (incl. [Theory] args)
+        // so each data row gets its own trace/video and matches the Relicx logger.
+        string relicxDisplayName = TestContext.Current?.Test?.TestDisplayName ?? activeTestName;
+
         // Create a new browser of the specified type
         using IPlaywright playwright = await Playwright.CreateAsync();
 
@@ -34,7 +38,17 @@ public class BrowserFixture(
             // Create a new context for the test
             BrowserNewContextOptions options = CreateContextOptions();
 
+            // Relicx: force the video into the per-test artifact dir the Relicx
+            // report pipeline scans (overrides the fixture's temp-dir default).
+            options.RecordVideoDir = Relicx.PlaywrightSupport.RelicxArtifacts.DirectoryFor(relicxDisplayName);
+
             await using IBrowserContext context = await browser.NewContextAsync(options);
+
+            // Relicx: force trace (+ screenshot-on-failure) for this test regardless
+            // of the fixture options — the C# equivalent of the JS runner's trace:'on'.
+            // Declared after the context so it stops the trace while the context is
+            // still alive; the context close then flushes the recorded video.
+            await using var relicxCapture = await Relicx.PlaywrightSupport.RelicxCapture.BeginAsync(context, relicxDisplayName);
 
             // Enable generating a trace, if enabled, to use with https://trace.playwright.dev
             if (Options.CaptureTrace)
@@ -65,6 +79,9 @@ public class BrowserFixture(
             }
             catch (Exception ex)
             {
+                // Relicx: full-page screenshot into the per-test artifact dir.
+                await relicxCapture.CaptureFailureAsync(page);
+
                 // Try and capture a screenshot at the point the test failed
                 await TryCaptureScreenshotAsync(page, activeTestName);
 
