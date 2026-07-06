@@ -2,22 +2,27 @@
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <!-- xUnit v3 requires an executable test project. -->
+    <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <!--
-      No global.json on purpose: build with whatever .NET SDK the Relicx
-      executor image ships (currently .NET 8 LTS). Targeting net8.0 keeps this
-      demo buildable on the current image. Package versions mirror the validated
-      relicx-dotnet-net8-sample so the demo restores/builds identically.
+      Relaxed for the net8 executor image (mirrors the validated xUnit v3 setup):
+      TFM drift can surface new BCL nullable warnings that would otherwise fail the
+      build. Discovery + execution only need a successful build.
+      No global.json on purpose: build with the executor image's .NET 8 LTS SDK.
     -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="Microsoft.Playwright.NUnit" Version="1.61.0" />
-    <PackageReference Include="NUnit" Version="4.2.2" />
-    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.61.0" />
+    <!-- Provides Microsoft.Playwright.Xunit.v3.PageTest, the base for RelicxPageTest. -->
+    <PackageReference Include="Microsoft.Playwright.Xunit.v3" Version="1.61.0" />
+    <PackageReference Include="xunit.v3.mtp-off" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
   </ItemGroup>
 
 </Project>
