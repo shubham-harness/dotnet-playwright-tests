@@ -1,17 +1,16 @@
 using System.Threading.Tasks;
 using Microsoft.Playwright;
-using Microsoft.Playwright.NUnit;
-using NUnit.Framework;
+using Microsoft.Playwright.MSTest;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace PlaywrightTests;
 
-// Deterministic demo suite: every run yields exactly 4 passed + 1 failed with
-// NO network access — every page is built in-memory via SetContentAsync. Use it
-// for clean, repeatable Relicx demos where flaky public repos would add noise.
-// The failing test fails on purpose (see MissingStatusBanner_FailsOnPurpose).
-// 5 tests (> the org's 4 default shards) so this branch also exercises the
-// "tests >= shards -> no cap" path.
-[Parallelizable(ParallelScope.Self)]
+// Deterministic demo (MSTest): 2 passed + 1 failed, NO network access — every page
+// is built in-memory via SetContentAsync. This variant exercises the third .NET
+// test framework (MSTest, alongside NUnit and xUnit v3) end-to-end: VSTest FQN
+// discovery, dotnet-test --filter sharding, the shard cap, and pass/fail results.
+// The failing test fails on purpose.
+[TestClass]
 public class DeterministicTests : PageTest
 {
     private const string DemoPage = @"
@@ -25,40 +24,25 @@ public class DeterministicTests : PageTest
   </body>
 </html>";
 
-    [Test]
+    [TestMethod]
     public async Task RendersHeading_Passes()
     {
         await Page.SetContentAsync(DemoPage);
         await Expect(Page.Locator("#heading")).ToHaveTextAsync("Relicx");
     }
 
-    [Test]
+    [TestMethod]
     public async Task ShowsComputedTotal_Passes()
     {
         await Page.SetContentAsync(DemoPage);
         await Expect(Page.Locator("#total")).ToHaveTextAsync("3");
     }
 
-    [Test]
-    public async Task HasSubmitButton_Passes()
-    {
-        await Page.SetContentAsync(DemoPage);
-        await Expect(Page.Locator("#submit")).ToBeVisibleAsync();
-    }
-
-    [Test]
-    public async Task TitleIsRelicxDemo_Passes()
-    {
-        await Page.SetContentAsync(DemoPage);
-        await Expect(Page).ToHaveTitleAsync("Relicx Demo");
-    }
-
-    [Test]
+    [TestMethod]
     public async Task MissingStatusBanner_FailsOnPurpose()
     {
         // The demo page intentionally has no #status element, so this assertion
-        // fails every time. A short timeout keeps the failure fast (~1.5s)
-        // instead of waiting out the default 5s assertion timeout.
+        // fails every time. A short timeout keeps the failure fast (~1.5s).
         await Page.SetContentAsync(DemoPage);
         await Expect(Page.Locator("#status")).ToBeVisibleAsync(new() { Timeout = 1500 });
     }
