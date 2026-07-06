@@ -74,7 +74,7 @@ namespace Relicx.PlaywrightSupport.Xunit
         {
             try
             {
-                if (!TestOk)
+                if (!TestOk())
                 {
                     try
                     {
