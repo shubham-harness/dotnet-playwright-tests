@@ -48,7 +48,7 @@ namespace Relicx.PlaywrightSupport.Xunit
         }
 
         /// <inheritdoc/>
-        public override async Task InitializeAsync()
+        public override async ValueTask InitializeAsync()
         {
             await base.InitializeAsync().ConfigureAwait(false);
 
@@ -70,7 +70,7 @@ namespace Relicx.PlaywrightSupport.Xunit
         }
 
         /// <inheritdoc/>
-        public override async Task DisposeAsync()
+        public override async ValueTask DisposeAsync()
         {
             try
             {
