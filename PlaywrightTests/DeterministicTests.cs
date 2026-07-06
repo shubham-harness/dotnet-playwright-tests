@@ -5,10 +5,12 @@ using NUnit.Framework;
 
 namespace PlaywrightTests;
 
-// Deterministic demo suite: every run yields exactly 2 passed + 1 failed with
+// Deterministic demo suite: every run yields exactly 4 passed + 1 failed with
 // NO network access — every page is built in-memory via SetContentAsync. Use it
 // for clean, repeatable Relicx demos where flaky public repos would add noise.
 // The failing test fails on purpose (see MissingStatusBanner_FailsOnPurpose).
+// 5 tests (> the org's 4 default shards) so this branch also exercises the
+// "tests >= shards -> no cap" path.
 [Parallelizable(ParallelScope.Self)]
 public class DeterministicTests : PageTest
 {
@@ -35,6 +37,20 @@ public class DeterministicTests : PageTest
     {
         await Page.SetContentAsync(DemoPage);
         await Expect(Page.Locator("#total")).ToHaveTextAsync("3");
+    }
+
+    [Test]
+    public async Task HasSubmitButton_Passes()
+    {
+        await Page.SetContentAsync(DemoPage);
+        await Expect(Page.Locator("#submit")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task TitleIsRelicxDemo_Passes()
+    {
+        await Page.SetContentAsync(DemoPage);
+        await Expect(Page).ToHaveTitleAsync("Relicx Demo");
     }
 
     [Test]
