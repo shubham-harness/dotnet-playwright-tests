@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using NUnit.Framework;
+using Relicx.PlaywrightSupport.NUnit;
 
 namespace PlaywrightTests;
 
@@ -11,8 +12,12 @@ namespace PlaywrightTests;
 // The failing test fails on purpose (see MissingStatusBanner_FailsOnPurpose).
 // 5 tests (> the org's 4 default shards) so this branch also exercises the
 // "tests >= shards -> no cap" path.
+//
+// FW2: derives from Relicx.PlaywrightSupport.NUnit.RelicxPageTest (instead of the
+// plain Microsoft.Playwright.NUnit.PageTest) so trace/video/screenshot capture is
+// on for every test — the one-line NUnit onboarding edit.
 [Parallelizable(ParallelScope.Self)]
-public class DeterministicTests : PageTest
+public class DeterministicTests : RelicxPageTest
 {
     private const string DemoPage = @"
 <!doctype html>
