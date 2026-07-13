@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Microsoft.Playwright;
 using Microsoft.Playwright.MSTest;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Relicx.PlaywrightSupport.MSTest;
 
 namespace PlaywrightTests;
 
@@ -10,8 +11,12 @@ namespace PlaywrightTests;
 // test framework (MSTest, alongside NUnit and xUnit v3) end-to-end: VSTest FQN
 // discovery, dotnet-test --filter sharding, the shard cap, and pass/fail results.
 // The failing test fails on purpose.
+//
+// FW2: derives from Relicx.PlaywrightSupport.MSTest.RelicxPageTest (instead of the
+// plain Microsoft.Playwright.MSTest.PageTest) so trace/video/screenshot capture is
+// on for every test — the one-line MSTest onboarding edit.
 [TestClass]
-public class DeterministicTests : PageTest
+public class DeterministicTests : RelicxPageTest
 {
     private const string DemoPage = @"
 <!doctype html>
