@@ -28,10 +28,14 @@ namespace Relicx.PlaywrightSupport.MSTest
     /// names include the arguments). Per-row trace separation for MSTest data rows is
     /// therefore best-effort.
     /// <para/>
-    /// <b>TestContext note:</b> MSTest injects the ambient context into this property.
-    /// If your test class already declares its own <c>public TestContext TestContext</c>,
-    /// remove it and inherit this one — otherwise this base sees a null context and
-    /// per-test artifact linking falls back to a shared directory.
+    /// <b>TestContext note:</b> this base intentionally does <b>not</b> declare its own
+    /// <c>TestContext</c> — it reuses the one Playwright's own MSTest base
+    /// (<c>WorkerAwareTest</c>) declares and MSTest injects. Declaring a second
+    /// <c>public TestContext TestContext</c> anywhere in the hierarchy shadows the
+    /// base's, so MSTest populates only the derived copy and Playwright's teardown
+    /// (<c>TestOK()</c>) reads a null context and throws <c>NullReferenceException</c> —
+    /// failing every test after the body already passed. So do <b>not</b> add your own
+    /// <c>TestContext</c> property to your test class.
     /// <para/>
     /// Suites that create their own <see cref="IBrowserContext"/> (custom fixtures)
     /// can't use a base class — they call
@@ -42,13 +46,12 @@ namespace Relicx.PlaywrightSupport.MSTest
     {
         private string _dir = string.Empty;
 
-        /// <summary>Ambient MSTest context — injected by the framework before setup.</summary>
-        public TestContext TestContext { get; set; } = null!;
-
         private string CurrentDisplayName()
         {
             try
             {
+                // Inherited from Playwright's WorkerAwareTest and injected by MSTest;
+                // we deliberately don't redeclare it (see the TestContext note above).
                 var name = TestContext?.TestName;
                 return string.IsNullOrWhiteSpace(name) ? "test" : name!;
             }
