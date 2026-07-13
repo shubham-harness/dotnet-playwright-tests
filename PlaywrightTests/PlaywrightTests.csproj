@@ -1,15 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <!--
-      No global.json on purpose: build with whatever .NET SDK the Relicx
-      executor image ships (currently .NET 8 LTS). Targeting net8.0 keeps this
-      demo buildable on the current image. Package versions mirror the validated
-      relicx-dotnet-net8-sample so the demo restores/builds identically.
+      net10.0 on purpose: this branch verifies the Relicx executor image can
+      BUILD (SDK 10) and RUN (.NET 10 runtime) a net10.0 suite end-to-end.
+      A net8.0 target would run on the .NET 8 runtime even on the new image, so
+      it can't prove .NET 10; targeting net10.0 is the decisive test.
     -->
   </PropertyGroup>
 
